@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:my_guide/core/supabase/supabase_config.dart';
@@ -35,7 +36,7 @@ class SeasonStore {
       if (list is! List) return const [];
       return [
         for (final j in list)
-          if (SeasonTheme.fromJson(j) case final t?) t,
+          ?SeasonTheme.fromJson(j),
       ];
     } catch (_) {
       return const [];

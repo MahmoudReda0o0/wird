@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:my_guide/core/notifications/notification_ids.dart';
 import 'package:my_guide/core/notifications/notification_scheduler.dart';
@@ -60,7 +61,7 @@ class FastingReminders {
         DateTime(now.year, now.month, now.day + i),
         offset: offset,
       );
-      final text = _textFor(day, prefs);
+      final text = textFor(day, prefs);
       if (text == null) continue;
       final eve = PrayerTimingData.forDay(
         city,
@@ -82,7 +83,8 @@ class FastingReminders {
 
   /// (title, body) for the night before [day], or null when the user
   /// wants nothing for it.
-  static (String, String)? _textFor(CalendarDay day, AppPreferences prefs) {
+  @visibleForTesting
+  static (String, String)? textFor(CalendarDay day, AppPreferences prefs) {
     final date = 'بكرة ${day.hijri.label}.';
     final named = day.named;
     if (prefs.occasionReminders && named != null) {
