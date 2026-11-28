@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_guide/core/theme/app_theme.dart';
-import 'package:my_guide/features/adhan/cubit/adhan_cubit.dart';
 import 'package:my_guide/features/settings/cubit/settings_cubit.dart';
+import 'package:my_guide/features/settings/widgets/notifications_lock.dart';
 
 /// The two reminder switches: «تنبيه الصيام» (the white days, Mondays and
 /// Thursdays) and «تنبيه المناسبات» (every occasion).
@@ -13,53 +13,50 @@ class FastingRemindersCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.wird;
     final prefs = context.watch<SettingsCubit>().state;
-    final allowed = context.watch<AdhanCubit>().state.appNotifications;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: c.cardShadow,
-      ),
-      child: Material(
-        color: c.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            FastingSwitch(
-              title: 'تنبيه الصيام',
-              subtitle: 'الأيام البيض والإتنين والخميس',
-              value: prefs.fastReminders,
-              onChanged: context.read<SettingsCubit>().setFastReminders,
-            ),
-            Divider(
-              height: 1,
-              indent: AppSpace.s4,
-              endIndent: AppSpace.s4,
-              color: c.line,
-            ),
-            FastingSwitch(
-              title: 'تنبيه المناسبات',
-
-              value: prefs.occasionReminders,
-              onChanged: context.read<SettingsCubit>().setOccasionReminders,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.s4,
-                0,
-                AppSpace.s4,
-                AppSpace.s3,
+    return NotificationsLock(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: c.cardShadow,
+        ),
+        child: Material(
+          color: c.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              FastingSwitch(
+                title: 'تنبيه الصيام',
+                subtitle: 'الأيام البيض والإتنين والخميس',
+                value: prefs.fastReminders,
+                onChanged: context.read<SettingsCubit>().setFastReminders,
               ),
-              child: Text(
-                allowed
-                    ? 'الإشعار بيوصل الليلة اللي قبلها بعد العشاء بنص ساعة.'
-                    : 'الإشعارات مقفولة من «إشعارات التطبيق» في الإعدادات.',
-                style: AppText.caption.copyWith(
-                  color: allowed ? c.inkMuted : c.warning,
+              Divider(
+                height: 1,
+                indent: AppSpace.s4,
+                endIndent: AppSpace.s4,
+                color: c.line,
+              ),
+              FastingSwitch(
+                title: 'تنبيه المناسبات',
+                subtitle: 'رمضان والعيدين وعرفة وعاشوراء وغيرهم',
+                value: prefs.occasionReminders,
+                onChanged: context.read<SettingsCubit>().setOccasionReminders,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.s4,
+                  0,
+                  AppSpace.s4,
+                  AppSpace.s3,
+                ),
+                child: Text(
+                  'الإشعار بيوصل الليلة اللي قبلها بعد العشاء بنص ساعة.',
+                  style: AppText.caption.copyWith(color: c.inkMuted),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

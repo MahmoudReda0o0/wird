@@ -4,6 +4,7 @@ import 'package:my_guide/core/theme/app_theme.dart';
 import 'package:my_guide/features/calendar/data/hijri_calendar.dart';
 import 'package:my_guide/features/calendar/widgets/fasting_reminders_card.dart';
 import 'package:my_guide/features/settings/cubit/settings_cubit.dart';
+import 'package:my_guide/features/settings/widgets/notifications_lock.dart';
 
 /// A day's details: both dates, what's on it, and its fasting reminder.
 Future<void> showCalendarDaySheet(
@@ -169,22 +170,34 @@ class _DaySheet extends StatelessWidget {
                 style: AppText.body.copyWith(color: c.inkMuted),
               ),
             ],
-            if (diff > 0 && day.named != null) ...[
+            if (diff > 0 &&
+                (day.named != null || white || day.isSunnahWeekday)) ...[
               const SizedBox(height: AppSpace.s2),
-              FastingSwitch(
-                title: 'تنبيه المناسبات',
-                subtitle: 'الليلة اللي قبل كل مناسبة بعد العشاء',
-                value: prefs.occasionReminders,
-                onChanged: context.read<SettingsCubit>().setOccasionReminders,
+              NotificationsLock(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (day.named != null)
+                      FastingSwitch(
+                        title: 'تنبيه المناسبات',
+                        subtitle: 'الليلة اللي قبل كل مناسبة بعد العشاء',
+                        value: prefs.occasionReminders,
+                        onChanged:
+                            context.read<SettingsCubit>().setOccasionReminders,
+                      ),
+                    if (white || day.isSunnahWeekday)
+                      FastingSwitch(
+                        title: 'تنبيه الصيام',
+                        subtitle:
+                            'الليلة اللي قبل الأيام البيض والإتنين والخميس',
+                        value: prefs.fastReminders,
+                        onChanged:
+                            context.read<SettingsCubit>().setFastReminders,
+                      ),
+                  ],
+                ),
               ),
             ],
-            if (diff > 0 && (white || day.isSunnahWeekday))
-              FastingSwitch(
-                title: 'تنبيه الصيام',
-                subtitle: 'الليلة اللي قبل الأيام البيض والإتنين والخميس',
-                value: prefs.fastReminders,
-                onChanged: context.read<SettingsCubit>().setFastReminders,
-              ),
             const SizedBox(height: AppSpace.s3),
             FilledButton(
               onPressed: () => Navigator.pop(context),

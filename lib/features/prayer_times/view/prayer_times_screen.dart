@@ -12,6 +12,7 @@ import 'package:my_guide/features/prayer_times/cubit/city_cubit.dart';
 import 'package:my_guide/features/prayer_times/data/prayer_city.dart';
 import 'package:my_guide/features/prayer_times/widgets/prayer_city_picker.dart';
 import 'package:my_guide/features/prayer_times/data/prayer_timing_data.dart';
+import 'package:my_guide/features/settings/widgets/notifications_lock.dart';
 
 class PrayerTimingScreen extends StatefulWidget {
   const PrayerTimingScreen({super.key});
@@ -130,12 +131,15 @@ class _PrayerTimingScreenState extends State<PrayerTimingScreen> {
                     isNext: i == nextIndex,
                     isPast: !prayers[i].time.isAfter(now),
                     trailing: adhan.enabled && prayers[i].isPrayer
-                        ? _AdhanSoundButton(
-                            prayerName: prayers[i].name,
-                            sound: adhan.soundOf(prayers[i].key),
-                            onSelected: (sound) => context
-                                .read<AdhanCubit>()
-                                .setSound(prayers[i].key, sound),
+                        ? NotificationsLock(
+                            showNote: false,
+                            child: _AdhanSoundButton(
+                              prayerName: prayers[i].name,
+                              sound: adhan.soundOf(prayers[i].key),
+                              onSelected: (sound) => context
+                                  .read<AdhanCubit>()
+                                  .setSound(prayers[i].key, sound),
+                            ),
                           )
                         : (adhan.enabled ? const SizedBox(width: 40) : null),
                   ),
@@ -144,29 +148,36 @@ class _PrayerTimingScreenState extends State<PrayerTimingScreen> {
             ),
           ),
           const SizedBox(height: AppSpace.s4),
-          _SettingSwitch(
-            on: adhan.enabled,
-            onChanged: _setAdhan,
-            icon: adhan.enabled
-                ? Icons.notifications_active_rounded
-                : Icons.notifications_none_rounded,
-            title: 'صوت الأذان',
-            subtitle: adhan.enabled ? "تم تشغيل صوت الأذان" : "الأذان صامت",
+          NotificationsLock(
+            child: _SettingSwitch(
+              on: adhan.enabled,
+              onChanged: _setAdhan,
+              icon: adhan.enabled
+                  ? Icons.notifications_active_rounded
+                  : Icons.notifications_none_rounded,
+              title: 'صوت الأذان',
+              subtitle: adhan.enabled ? "تم تشغيل صوت الأذان" : "الأذان صامت",
+            ),
           ),
           // Android only: iOS can't play past silent mode.
           if (adhan.enabled &&
               defaultTargetPlatform == TargetPlatform.android) ...[
             const SizedBox(height: AppSpace.s3),
-            _SettingSwitch(
-              on: adhan.asAlarm,
-              onChanged: context.read<AdhanCubit>().setAsAlarm,
-              icon: Icons.alarm_rounded,
-              title: "الأذان في الوضع الصامت",
-              subtitle: adhan.asAlarm ? "تشغيل صوت الأذان" : "تم إيقاف الأذان",
+            NotificationsLock(
+              child: _SettingSwitch(
+                on: adhan.asAlarm,
+                onChanged: context.read<AdhanCubit>().setAsAlarm,
+                icon: Icons.alarm_rounded,
+                title: "الأذان في الوضع الصامت",
+                subtitle:
+                    adhan.asAlarm ? "تشغيل صوت الأذان" : "تم إيقاف الأذان",
+              ),
             ),
           ],
           const SizedBox(height: AppSpace.s3),
-          _EarlyReminderCard(adhan: adhan, onChanged: _setEarly),
+          NotificationsLock(
+            child: _EarlyReminderCard(adhan: adhan, onChanged: _setEarly),
+          ),
         ],
       ),
     );
