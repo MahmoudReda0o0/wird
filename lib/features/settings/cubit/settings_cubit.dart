@@ -8,8 +8,8 @@ class AppPreferences {
   const AppPreferences({
     this.zikrScale = 1.0,
     this.sabhaHaptics = true,
-    this.fastSpecial = false,
-    this.fastWeekly = false,
+    this.fastReminders = false,
+    this.occasionReminders = false,
   });
 
   /// The zikr text sizes: small, normal, large.
@@ -22,22 +22,24 @@ class AppPreferences {
   /// done (the sabha and the azkar cards).
   final bool sabhaHaptics;
 
-  /// «بكرة صيام» the night before the white days, Arafah and Ashura.
-  final bool fastSpecial;
+  /// «بكرة صيام» the night before the white days and every Monday and
+  /// Thursday.
+  final bool fastReminders;
 
-  /// «بكرة صيام» the night before every Monday and Thursday.
-  final bool fastWeekly;
+  /// «بكرة …» the night before every occasion (Ramadan, the Eids, Arafah,
+  /// Ashura…).
+  final bool occasionReminders;
 
   AppPreferences copyWith({
     double? zikrScale,
     bool? sabhaHaptics,
-    bool? fastSpecial,
-    bool? fastWeekly,
+    bool? fastReminders,
+    bool? occasionReminders,
   }) => AppPreferences(
     zikrScale: zikrScale ?? this.zikrScale,
     sabhaHaptics: sabhaHaptics ?? this.sabhaHaptics,
-    fastSpecial: fastSpecial ?? this.fastSpecial,
-    fastWeekly: fastWeekly ?? this.fastWeekly,
+    fastReminders: fastReminders ?? this.fastReminders,
+    occasionReminders: occasionReminders ?? this.occasionReminders,
   );
 }
 
@@ -48,8 +50,8 @@ class SettingsCubit extends Cubit<AppPreferences> {
   final SharedPreferences _prefs;
   static const _zikrScaleKey = 'zikr_scale';
   static const _hapticsKey = 'sabha_haptics';
-  static const _fastSpecialKey = 'fast_special';
-  static const _fastWeeklyKey = 'fast_weekly';
+  static const _fastKey = 'fast_reminders';
+  static const _occasionsKey = 'occasion_reminders';
 
   /// What's saved (also used by the background task).
   static AppPreferences readSaved(SharedPreferences prefs) {
@@ -57,8 +59,8 @@ class SettingsCubit extends Cubit<AppPreferences> {
     return AppPreferences(
       zikrScale: AppPreferences.zikrScales.contains(scale) ? scale! : 1.0,
       sabhaHaptics: prefs.getBool(_hapticsKey) ?? true,
-      fastSpecial: prefs.getBool(_fastSpecialKey) ?? false,
-      fastWeekly: prefs.getBool(_fastWeeklyKey) ?? false,
+      fastReminders: prefs.getBool(_fastKey) ?? false,
+      occasionReminders: prefs.getBool(_occasionsKey) ?? false,
     );
   }
 
@@ -73,13 +75,13 @@ class SettingsCubit extends Cubit<AppPreferences> {
     await _prefs.setBool(_hapticsKey, on);
   }
 
-  Future<void> setFastSpecial(bool on) async {
-    await _prefs.setBool(_fastSpecialKey, on);
-    emit(state.copyWith(fastSpecial: on));
+  Future<void> setFastReminders(bool on) async {
+    await _prefs.setBool(_fastKey, on);
+    emit(state.copyWith(fastReminders: on));
   }
 
-  Future<void> setFastWeekly(bool on) async {
-    await _prefs.setBool(_fastWeeklyKey, on);
-    emit(state.copyWith(fastWeekly: on));
+  Future<void> setOccasionReminders(bool on) async {
+    await _prefs.setBool(_occasionsKey, on);
+    emit(state.copyWith(occasionReminders: on));
   }
 }

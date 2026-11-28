@@ -121,8 +121,8 @@ class _MyAppState extends State<MyApp> {
             ),
             BlocListener<SettingsCubit, AppPreferences>(
               listenWhen: (a, b) =>
-                  a.fastSpecial != b.fastSpecial ||
-                  a.fastWeekly != b.fastWeekly,
+                  a.fastReminders != b.fastReminders ||
+                  a.occasionReminders != b.occasionReminders,
               listener: (_, _) => _rescheduleFasting(),
             ),
             BlocListener<SeasonCubit, SeasonState>(

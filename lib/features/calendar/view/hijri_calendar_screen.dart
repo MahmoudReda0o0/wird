@@ -82,7 +82,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: AppSpace.s1),
             child: Text(
-              'المناسبات الجاية',
+              'المناسبة الجاية',
               style: AppText.heading.copyWith(color: context.wird.ink),
             ),
           ),

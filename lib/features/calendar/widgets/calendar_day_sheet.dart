@@ -169,24 +169,22 @@ class _DaySheet extends StatelessWidget {
                 style: AppText.body.copyWith(color: c.inkMuted),
               ),
             ],
-            if (diff > 0 && (special || day.isSunnahWeekday)) ...[
+            if (diff > 0 && day.named != null) ...[
               const SizedBox(height: AppSpace.s2),
-              special
-                  ? FastingSwitch(
-                      title: 'ذكّرني بالصيام',
-                      subtitle:
-                          'الليلة اللي قبلها بعد العشاء (الأيام البيض وعرفة وعاشوراء)',
-                      value: prefs.fastSpecial,
-                      onChanged: context.read<SettingsCubit>().setFastSpecial,
-                    )
-                  : FastingSwitch(
-                      title: 'ذكّرني بالصيام',
-                      subtitle:
-                          'الليلة اللي قبلها بعد العشاء (كل إتنين وخميس)',
-                      value: prefs.fastWeekly,
-                      onChanged: context.read<SettingsCubit>().setFastWeekly,
-                    ),
+              FastingSwitch(
+                title: 'تنبيه المناسبات',
+                subtitle: 'الليلة اللي قبل كل مناسبة بعد العشاء',
+                value: prefs.occasionReminders,
+                onChanged: context.read<SettingsCubit>().setOccasionReminders,
+              ),
             ],
+            if (diff > 0 && (white || day.isSunnahWeekday))
+              FastingSwitch(
+                title: 'تنبيه الصيام',
+                subtitle: 'الليلة اللي قبل الأيام البيض والإتنين والخميس',
+                value: prefs.fastReminders,
+                onChanged: context.read<SettingsCubit>().setFastReminders,
+              ),
             const SizedBox(height: AppSpace.s3),
             FilledButton(
               onPressed: () => Navigator.pop(context),
