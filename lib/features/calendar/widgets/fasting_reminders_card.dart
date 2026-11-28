@@ -39,7 +39,7 @@ class FastingRemindersCard extends StatelessWidget {
             ),
             FastingSwitch(
               title: 'تنبيه المناسبات',
-              subtitle: 'رمضان والعيدين وعرفة وعاشوراء وباقي المناسبات',
+
               value: prefs.occasionReminders,
               onChanged: context.read<SettingsCubit>().setOccasionReminders,
             ),
@@ -96,10 +96,7 @@ class FastingSwitch extends StatelessWidget {
         color: c.primary,
       ),
       title: Text(title, style: AppText.heading.copyWith(color: c.ink)),
-      subtitle: Text(
-        subtitle,
-        style: AppText.body.copyWith(color: c.inkMuted),
-      ),
+      subtitle: Text(subtitle, style: AppText.body.copyWith(color: c.inkMuted)),
     );
   }
 }
