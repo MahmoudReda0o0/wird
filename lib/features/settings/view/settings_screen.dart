@@ -90,7 +90,7 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.format_size_rounded,
                 title: 'حجم خط الأذكار',
                 value: prefs.zikrScale,
-                choices: const {0.85: 'صغير', 1.0: 'عادي', 1.2: 'كبير'},
+                choices: {0.85: 'صغير', 1.0: 'عادي', 1.2: 'كبير'},
                 onChanged: context.read<SettingsCubit>().setZikrScale,
               ),
               Padding(
@@ -180,9 +180,9 @@ class SettingsScreen extends StatelessWidget {
   static Future<void> _copyLink(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: _shareText));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('اتنسخ لينك التحميل')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('اتنسخ لينك التحميل')));
   }
 }
 
