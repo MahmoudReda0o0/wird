@@ -39,7 +39,6 @@ class FastingRemindersCard extends StatelessWidget {
               ),
               FastingSwitch(
                 title: 'تنبيه المناسبات',
-                subtitle: 'رمضان والعيدين وعرفة وعاشوراء وغيرهم',
                 value: prefs.occasionReminders,
                 onChanged: context.read<SettingsCubit>().setOccasionReminders,
               ),

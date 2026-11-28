@@ -149,34 +149,37 @@ class _PrayerTimingScreenState extends State<PrayerTimingScreen> {
           ),
           const SizedBox(height: AppSpace.s4),
           NotificationsLock(
-            child: _SettingSwitch(
-              on: adhan.enabled,
-              onChanged: _setAdhan,
-              icon: adhan.enabled
-                  ? Icons.notifications_active_rounded
-                  : Icons.notifications_none_rounded,
-              title: 'صوت الأذان',
-              subtitle: adhan.enabled ? "تم تشغيل صوت الأذان" : "الأذان صامت",
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SettingSwitch(
+                  on: adhan.enabled,
+                  onChanged: _setAdhan,
+                  icon: adhan.enabled
+                      ? Icons.notifications_active_rounded
+                      : Icons.notifications_none_rounded,
+                  title: 'صوت الأذان',
+                  subtitle:
+                      adhan.enabled ? "تم تشغيل صوت الأذان" : "الأذان صامت",
+                ),
+                // Android only: iOS can't play past silent mode.
+                if (adhan.enabled &&
+                    defaultTargetPlatform == TargetPlatform.android) ...[
+                  const SizedBox(height: AppSpace.s3),
+                  _SettingSwitch(
+                    on: adhan.asAlarm,
+                    onChanged: context.read<AdhanCubit>().setAsAlarm,
+                    icon: Icons.alarm_rounded,
+                    title: "الأذان في الوضع الصامت",
+                    subtitle:
+                        adhan.asAlarm ? "تشغيل صوت الأذان" : "تم إيقاف الأذان",
+                  ),
+                ],
+                const SizedBox(height: AppSpace.s3),
+                _EarlyReminderCard(adhan: adhan, onChanged: _setEarly),
+              ],
             ),
-          ),
-          // Android only: iOS can't play past silent mode.
-          if (adhan.enabled &&
-              defaultTargetPlatform == TargetPlatform.android) ...[
-            const SizedBox(height: AppSpace.s3),
-            NotificationsLock(
-              child: _SettingSwitch(
-                on: adhan.asAlarm,
-                onChanged: context.read<AdhanCubit>().setAsAlarm,
-                icon: Icons.alarm_rounded,
-                title: "الأذان في الوضع الصامت",
-                subtitle:
-                    adhan.asAlarm ? "تشغيل صوت الأذان" : "تم إيقاف الأذان",
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpace.s3),
-          NotificationsLock(
-            child: _EarlyReminderCard(adhan: adhan, onChanged: _setEarly),
           ),
         ],
       ),
