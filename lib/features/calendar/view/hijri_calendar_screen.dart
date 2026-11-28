@@ -71,9 +71,8 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
             days: days,
             today: today,
             subtitle: _gregorianRange(days),
-            onPrevious: () => setState(
-              () => _anchor = HijriCalendarData.previousMonth(days),
-            ),
+            onPrevious: () =>
+                setState(() => _anchor = HijriCalendarData.previousMonth(days)),
             onNext: () =>
                 setState(() => _anchor = HijriCalendarData.nextMonth(days)),
             onDay: (day) => showCalendarDaySheet(context, day, today),
@@ -82,7 +81,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: AppSpace.s1),
             child: Text(
-              'المناسبات الجاية',
+              'المناسبات القادمة',
               style: AppText.heading.copyWith(color: context.wird.ink),
             ),
           ),
@@ -279,11 +278,7 @@ class _NavButton extends StatelessWidget {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({
-    required this.day,
-    required this.today,
-    required this.onTap,
-  });
+  const _DayCell({required this.day, required this.today, required this.onTap});
 
   final CalendarDay day;
   final DateTime today;
@@ -384,7 +379,11 @@ class _Legend extends StatelessWidget {
     final style = AppText.caption.copyWith(color: c.inkMuted);
     Widget item(Widget mark, String text) => Row(
       mainAxisSize: MainAxisSize.min,
-      children: [mark, const SizedBox(width: 6), Text(text, style: style)],
+      children: [
+        mark,
+        const SizedBox(width: 6),
+        Text(text, style: style),
+      ],
     );
     return Wrap(
       alignment: WrapAlignment.center,
@@ -518,7 +517,10 @@ class _UpcomingRow extends StatelessWidget {
                     item.occasion.name,
                     style: AppText.heading.copyWith(color: c.ink),
                   ),
-                  Text(when, style: AppText.caption.copyWith(color: c.inkMuted)),
+                  Text(
+                    when,
+                    style: AppText.caption.copyWith(color: c.inkMuted),
+                  ),
                 ],
               ),
             ),
