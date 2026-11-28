@@ -11,21 +11,24 @@ import 'package:my_guide/features/seasons/data/season_store.dart';
 import 'package:my_guide/features/settings/cubit/settings_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// «بكرة صيام»: a notification half an hour after Isha the night before a
-/// recommended fast, for the next [days] days. Two switches
-/// ([AppPreferences.fastSpecial]: white days, Arafah, Ashura and Tasu'a;
-/// [AppPreferences.fastWeekly]: Mondays and Thursdays), and nothing at all
-/// while «إشعارات التطبيق» is off.
+/// Reminders the night before (half an hour after Isha), for the next
+/// [days] days, with two switches:
+/// * [AppPreferences.fastReminders]: «بكرة صيام الأيام البيض / الإتنين /
+///   الخميس».
+/// * [AppPreferences.occasionReminders]: «بكرة يوم عرفة» and every other
+///   occasion in [HijriCalendarData.fixed].
+/// One notification per day at most (an occasion wins over a plain fast),
+/// and nothing at all while «إشعارات التطبيق» is off.
 class FastingReminders {
   FastingReminders._();
 
-  static const days = 30;
+  static const days = 60;
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'fasting_v1',
-      'تذكير الصيام',
-      channelDescription: 'الليلة اللي قبل الصيام المستحب',
+      'تذكير الصيام والمناسبات',
+      channelDescription: 'الليلة اللي قبل الصيام المستحب والمناسبات',
       importance: Importance.high,
       priority: Priority.high,
     ),
@@ -46,7 +49,9 @@ class FastingReminders {
     required int offset,
   }) async {
     await NotificationScheduler.cancelRanges(const [NotificationIds.fasting]);
-    if (!allowed || (!prefs.fastSpecial && !prefs.fastWeekly)) return;
+    if (!allowed || (!prefs.fastReminders && !prefs.occasionReminders)) {
+      return;
+    }
 
     final now = AppClock.now();
     final exact = await NotificationScheduler.canScheduleExact();
@@ -55,8 +60,8 @@ class FastingReminders {
         DateTime(now.year, now.month, now.day + i),
         offset: offset,
       );
-      final title = _titleFor(day, prefs);
-      if (title == null) continue;
+      final text = _textFor(day, prefs);
+      if (text == null) continue;
       final eve = PrayerTimingData.forDay(
         city,
         DateTime(now.year, now.month, now.day + i - 1),
@@ -66,8 +71,8 @@ class FastingReminders {
       if (!at.isAfter(now)) continue;
       await NotificationScheduler.schedule(
         id: NotificationIds.fasting.id(i),
-        title: title,
-        body: 'بكرة ${day.hijri.label}. نوِّ الصيام ومتنساش السحور.',
+        title: text.$1,
+        body: text.$2,
         at: at,
         details: _details,
         exact: exact,
@@ -75,19 +80,23 @@ class FastingReminders {
     }
   }
 
-  /// «بكرة صيام يوم عرفة», or null when [day] isn't one the user wants.
-  static String? _titleFor(CalendarDay day, AppPreferences prefs) {
+  /// (title, body) for the night before [day], or null when the user
+  /// wants nothing for it.
+  static (String, String)? _textFor(CalendarDay day, AppPreferences prefs) {
+    final date = 'بكرة ${day.hijri.label}.';
     final named = day.named;
-    if (prefs.fastSpecial && named != null && named.fast) {
-      return 'بكرة صيام ${named.name}';
+    if (prefs.occasionReminders && named != null) {
+      final note = named.fast
+          ? ' صيامه مستحب، متنساش السحور.'
+          : (named.note == null ? '' : ' ${named.note}');
+      return ('بكرة ${named.name}', '$date$note');
     }
-    if (prefs.fastSpecial && day.isWhiteDay) {
-      return 'بكرة صيام الأيام البيض';
+    if (prefs.fastReminders && day.isWhiteDay) {
+      return ('بكرة صيام الأيام البيض', '$date نوِّ الصيام ومتنساش السحور.');
     }
-    if (prefs.fastWeekly && day.isSunnahWeekday) {
-      return day.date.weekday == DateTime.monday
-          ? 'بكرة صيام الإتنين'
-          : 'بكرة صيام الخميس';
+    if (prefs.fastReminders && day.isSunnahWeekday) {
+      final name = day.date.weekday == DateTime.monday ? 'الإتنين' : 'الخميس';
+      return ('بكرة صيام $name', '$date نوِّ الصيام ومتنساش السحور.');
     }
     return null;
   }

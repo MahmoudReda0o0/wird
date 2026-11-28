@@ -4,8 +4,8 @@ import 'package:my_guide/core/theme/app_theme.dart';
 import 'package:my_guide/features/adhan/cubit/adhan_cubit.dart';
 import 'package:my_guide/features/settings/cubit/settings_cubit.dart';
 
-/// «تذكير الصيام»: the two switches for «بكرة صيام» the night before
-/// (white days, Arafah, Ashura; and Mondays and Thursdays).
+/// The two reminder switches: «تنبيه الصيام» (the white days, Mondays and
+/// Thursdays) and «تنبيه المناسبات» (every occasion).
 class FastingRemindersCard extends StatelessWidget {
   const FastingRemindersCard({super.key});
 
@@ -26,9 +26,10 @@ class FastingRemindersCard extends StatelessWidget {
         child: Column(
           children: [
             FastingSwitch(
-              title: 'الأيام البيض وعرفة وعاشوراء',
-              value: prefs.fastSpecial,
-              onChanged: context.read<SettingsCubit>().setFastSpecial,
+              title: 'تنبيه الصيام',
+              subtitle: 'الأيام البيض والإتنين والخميس',
+              value: prefs.fastReminders,
+              onChanged: context.read<SettingsCubit>().setFastReminders,
             ),
             Divider(
               height: 1,
@@ -37,9 +38,10 @@ class FastingRemindersCard extends StatelessWidget {
               color: c.line,
             ),
             FastingSwitch(
-              title: 'الإتنين والخميس',
-              value: prefs.fastWeekly,
-              onChanged: context.read<SettingsCubit>().setFastWeekly,
+              title: 'تنبيه المناسبات',
+              subtitle: 'رمضان والعيدين وعرفة وعاشوراء وباقي المناسبات',
+              value: prefs.occasionReminders,
+              onChanged: context.read<SettingsCubit>().setOccasionReminders,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -50,7 +52,7 @@ class FastingRemindersCard extends StatelessWidget {
               ),
               child: Text(
                 allowed
-                    ? 'إشعار «بكرة صيام» الليلة اللي قبلها بعد العشاء بنص ساعة.'
+                    ? 'الإشعار بيوصل الليلة اللي قبلها بعد العشاء بنص ساعة.'
                     : 'الإشعارات مقفولة من «إشعارات التطبيق» في الإعدادات.',
                 style: AppText.caption.copyWith(
                   color: allowed ? c.inkMuted : c.warning,

@@ -168,8 +168,8 @@ class SettingsScreen extends StatelessWidget {
 
   static String _fastingSummary(AppPreferences p) {
     final on = [
-      if (p.fastSpecial) 'الأيام البيض وعرفة وعاشوراء',
-      if (p.fastWeekly) 'الإتنين والخميس',
+      if (p.fastReminders) 'الصيام',
+      if (p.occasionReminders) 'المناسبات',
     ];
     return on.isEmpty ? 'التذكير مقفول' : 'بيفكّرك بـ: ${on.join(' و')}';
   }

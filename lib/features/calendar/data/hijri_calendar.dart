@@ -157,12 +157,13 @@ class HijriCalendarData {
     return DateTime(last.year, last.month, last.day + 1);
   }
 
-  /// The next [count] occasions from [today] (included): the named ones,
-  /// and the white days once per month. Mondays and Thursdays aren't listed.
+  /// The next [count] named occasions from [today] (included). The white
+  /// days and Mondays/Thursdays repeat all the time, so they aren't listed
+  /// (the calendar marks them).
   static List<UpcomingOccasion> upcoming(
     DateTime today, {
     int offset = 0,
-    int count = 5,
+    int count = 1,
     int horizon = 400,
   }) {
     final from = DateTime(today.year, today.month, today.day);
@@ -174,11 +175,8 @@ class HijriCalendarData {
       );
       final named = day.named;
       if (named != null) list.add(UpcomingOccasion(day, named, i));
-      if (day.isWhiteDay && (day.hijri.day == 13 || i == 0)) {
-        list.add(UpcomingOccasion(day, whiteDays, i));
-      }
     }
-    return list.take(count).toList();
+    return list;
   }
 
   /// «النهارده», «بكرة», «بعد يومين», «بعد 5 أيام», «بعد 12 يوم».
