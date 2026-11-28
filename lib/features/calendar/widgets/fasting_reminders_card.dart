@@ -42,18 +42,18 @@ class FastingRemindersCard extends StatelessWidget {
                 value: prefs.occasionReminders,
                 onChanged: context.read<SettingsCubit>().setOccasionReminders,
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.s4,
-                  0,
-                  AppSpace.s4,
-                  AppSpace.s3,
-                ),
-                child: Text(
-                  'الإشعار بيوصل الليلة اللي قبلها بعد العشاء بنص ساعة.',
-                  style: AppText.caption.copyWith(color: c.inkMuted),
-                ),
-              ),
+              // Padding(
+              //   padding: const EdgeInsets.fromLTRB(
+              //     AppSpace.s4,
+              //     0,
+              //     AppSpace.s4,
+              //     AppSpace.s3,
+              //   ),
+              //   child: Text(
+              //     'الإشعار بيوصل الليلة اللي قبلها بعد العشاء بنص ساعة.',
+              //     style: AppText.caption.copyWith(color: c.inkMuted),
+              //   ),
+              // ),
             ],
           ),
         ),
