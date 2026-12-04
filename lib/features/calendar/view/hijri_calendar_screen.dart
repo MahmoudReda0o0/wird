@@ -8,9 +8,11 @@ import 'package:my_guide/features/calendar/data/hijri_calendar.dart';
 import 'package:my_guide/features/calendar/widgets/calendar_day_sheet.dart';
 import 'package:my_guide/features/calendar/widgets/fasting_reminders_card.dart';
 import 'package:my_guide/features/seasons/cubit/season_cubit.dart';
+import 'package:my_guide/features/settings/cubit/settings_cubit.dart';
 
-/// التقويم الهجري: a Hijri month (week from Saturday, Gregorian under each
-/// day), the coming occasions, and the fasting reminders.
+/// التقويم الهجري: a Gregorian month with the Hijri day small under each
+/// day (or the other way round, «هجري» in the toggle), the coming occasion,
+/// and the reminders. Weeks start on Saturday.
 class HijriCalendarScreen extends StatefulWidget {
   const HijriCalendarScreen({super.key});
 
@@ -49,7 +51,12 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   Widget build(BuildContext context) {
     final offset = context.watch<SeasonCubit>().state.hijriOffset;
     final today = _today;
-    final days = HijriCalendarData.monthOf(_anchor, offset: offset);
+    final hijriFirst = context.select(
+      (SettingsCubit s) => s.state.hijriFirst,
+    );
+    final days = hijriFirst
+        ? HijriCalendarData.monthOf(_anchor, offset: offset)
+        : HijriCalendarData.gregorianMonthOf(_anchor, offset: offset);
     final upcoming = HijriCalendarData.upcoming(today, offset: offset);
     final showsToday = days.any((d) => d.date == today);
     return CustomScreen(
@@ -67,10 +74,23 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.only(bottom: AppSpace.s6),
         children: [
+          Center(
+            child: _PrimaryToggle(
+              hijriFirst: hijriFirst,
+              onChanged: (hijri) {
+                context.read<SettingsCubit>().setHijriFirst(hijri);
+                // Keep the same place: the middle of what's shown now.
+                setState(() => _anchor = days[days.length ~/ 2].date);
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpace.s2),
           _MonthCard(
             days: days,
             today: today,
-            subtitle: _gregorianRange(days),
+            hijriFirst: hijriFirst,
+            title: hijriFirst ? _hijriTitle(days) : _gregorianTitle(days),
+            subtitle: hijriFirst ? _gregorianRange(days) : _hijriRange(days),
             onPrevious: () =>
                 setState(() => _anchor = HijriCalendarData.previousMonth(days)),
             onNext: () =>
@@ -97,6 +117,26 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
     );
   }
 
+  static String _hijriTitle(List<CalendarDay> days) {
+    final h = days.first.hijri;
+    return '${h.monthName} ${h.year}';
+  }
+
+  static String _gregorianTitle(List<CalendarDay> days) {
+    final g = days.first.date;
+    return '${_gregorianMonths[g.month - 1]} ${g.year}';
+  }
+
+  /// «جمادى الآخرة – رجب 1448» under a Gregorian month.
+  static String _hijriRange(List<CalendarDay> days) {
+    final a = days.first.hijri;
+    final b = days.last.hijri;
+    if (!a.isValid || !b.isValid) return '';
+    if (a.month == b.month) return '${a.monthName} ${a.year}';
+    if (a.year == b.year) return '${a.monthName} – ${b.monthName} ${b.year}';
+    return '${a.monthName} ${a.year} – ${b.monthName} ${b.year}';
+  }
+
   String _gregorianRange(List<CalendarDay> days) {
     final a = days.first.date;
     final b = days.last.date;
@@ -112,6 +152,8 @@ class _MonthCard extends StatelessWidget {
   const _MonthCard({
     required this.days,
     required this.today,
+    required this.hijriFirst,
+    required this.title,
     required this.subtitle,
     required this.onPrevious,
     required this.onNext,
@@ -120,6 +162,8 @@ class _MonthCard extends StatelessWidget {
 
   final List<CalendarDay> days;
   final DateTime today;
+  final bool hijriFirst;
+  final String title;
   final String subtitle;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -142,8 +186,6 @@ class _MonthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.wird;
-    final h = days.first.hijri;
-    final title = '${h.monthName} ${h.year}';
     final cells = <CalendarDay?>[
       for (var i = 0; i < _column(days.first.date); i++) null,
       ...days,
@@ -235,6 +277,7 @@ class _MonthCard extends StatelessWidget {
                               : _DayCell(
                                   day: cells[r * 7 + i]!,
                                   today: today,
+                                  hijriFirst: hijriFirst,
                                   onTap: onDay,
                                 ),
                         ),
@@ -247,6 +290,28 @@ class _MonthCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// ميلادي | هجري: which calendar is big.
+class _PrimaryToggle extends StatelessWidget {
+  const _PrimaryToggle({required this.hijriFirst, required this.onChanged});
+
+  final bool hijriFirst;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<bool>(
+      showSelectedIcon: false,
+      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      segments: const [
+        ButtonSegment(value: false, label: Text('ميلادي')),
+        ButtonSegment(value: true, label: Text('هجري')),
+      ],
+      selected: {hijriFirst},
+      onSelectionChanged: (s) => onChanged(s.single),
     );
   }
 }
@@ -278,10 +343,16 @@ class _NavButton extends StatelessWidget {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({required this.day, required this.today, required this.onTap});
+  const _DayCell({
+    required this.day,
+    required this.today,
+    required this.hijriFirst,
+    required this.onTap,
+  });
 
   final CalendarDay day;
   final DateTime today;
+  final bool hijriFirst;
   final ValueChanged<CalendarDay> onTap;
 
   @override
@@ -310,8 +381,9 @@ class _DayCell extends StatelessWidget {
     return Semantics(
       button: true,
       label: [
-        '${day.hijri.day} ${day.hijri.monthName}',
+        if (hijriFirst) '${day.hijri.day} ${day.hijri.monthName}',
         _HijriCalendarScreenState.gregorianLabel(g),
+        if (!hijriFirst) '${day.hijri.day} ${day.hijri.monthName}',
         if (isToday) 'النهارده',
         if (white) 'من الأيام البيض',
         ?named?.name,
@@ -331,14 +403,14 @@ class _DayCell extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '${day.hijri.day}',
+                    hijriFirst ? '${day.hijri.day}' : '${g.day}',
                     style: AppText.heading.copyWith(
                       color: foreground,
                       height: 1.2,
                     ),
                   ),
                   Text(
-                    '${g.day}',
+                    hijriFirst ? '${g.day}' : '${day.hijri.day}',
                     style: AppText.caption.copyWith(
                       color: foreground.withValues(alpha: 0.75),
                       fontSize: 10,

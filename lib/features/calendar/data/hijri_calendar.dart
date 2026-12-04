@@ -147,6 +147,15 @@ class HijriCalendarData {
   }
 
   /// A day in the month before / after the month of [days].
+  /// Every day of the Gregorian month of [date].
+  static List<CalendarDay> gregorianMonthOf(DateTime date, {int offset = 0}) {
+    final count = DateTime(date.year, date.month + 1, 0).day;
+    return [
+      for (var d = 1; d <= count; d++)
+        dayOf(DateTime(date.year, date.month, d), offset: offset),
+    ];
+  }
+
   static DateTime previousMonth(List<CalendarDay> days) {
     final first = days.first.date;
     return DateTime(first.year, first.month, first.day - 1);

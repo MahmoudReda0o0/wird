@@ -10,6 +10,7 @@ class AppPreferences {
     this.sabhaHaptics = true,
     this.fastReminders = false,
     this.occasionReminders = false,
+    this.hijriFirst = false,
   });
 
   /// The zikr text sizes: small, normal, large.
@@ -30,16 +31,22 @@ class AppPreferences {
   /// Ashura…).
   final bool occasionReminders;
 
+  /// The calendar shows Hijri months with the Gregorian day small under
+  /// each day. False (the default): Gregorian months, Hijri small.
+  final bool hijriFirst;
+
   AppPreferences copyWith({
     double? zikrScale,
     bool? sabhaHaptics,
     bool? fastReminders,
     bool? occasionReminders,
+    bool? hijriFirst,
   }) => AppPreferences(
     zikrScale: zikrScale ?? this.zikrScale,
     sabhaHaptics: sabhaHaptics ?? this.sabhaHaptics,
     fastReminders: fastReminders ?? this.fastReminders,
     occasionReminders: occasionReminders ?? this.occasionReminders,
+    hijriFirst: hijriFirst ?? this.hijriFirst,
   );
 }
 
@@ -52,6 +59,7 @@ class SettingsCubit extends Cubit<AppPreferences> {
   static const _hapticsKey = 'sabha_haptics';
   static const _fastKey = 'fast_reminders';
   static const _occasionsKey = 'occasion_reminders';
+  static const _hijriFirstKey = 'calendar_hijri_first';
 
   /// What's saved (also used by the background task).
   static AppPreferences readSaved(SharedPreferences prefs) {
@@ -61,6 +69,7 @@ class SettingsCubit extends Cubit<AppPreferences> {
       sabhaHaptics: prefs.getBool(_hapticsKey) ?? true,
       fastReminders: prefs.getBool(_fastKey) ?? false,
       occasionReminders: prefs.getBool(_occasionsKey) ?? false,
+      hijriFirst: prefs.getBool(_hijriFirstKey) ?? false,
     );
   }
 
@@ -83,5 +92,10 @@ class SettingsCubit extends Cubit<AppPreferences> {
   Future<void> setOccasionReminders(bool on) async {
     await _prefs.setBool(_occasionsKey, on);
     emit(state.copyWith(occasionReminders: on));
+  }
+
+  Future<void> setHijriFirst(bool on) async {
+    emit(state.copyWith(hijriFirst: on));
+    await _prefs.setBool(_hijriFirstKey, on);
   }
 }
