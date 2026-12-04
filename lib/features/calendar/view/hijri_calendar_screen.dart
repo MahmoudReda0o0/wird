@@ -243,22 +243,10 @@ class _MonthCard extends StatelessWidget {
                   for (var i = 0; i < 7; i++)
                     Expanded(
                       child: ExcludeSemantics(
-                        child: Column(
-                          children: [
-                            Text(
-                              _weekNames[i],
-                              textAlign: TextAlign.center,
-                              style: AppText.caption.copyWith(
-                                color: c.inkMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            _Dot(
-                              color: i == 2 || i == 5
-                                  ? c.gold
-                                  : Colors.transparent,
-                            ),
-                          ],
+                        child: Text(
+                          _weekNames[i],
+                          textAlign: TextAlign.center,
+                          style: AppText.caption.copyWith(color: c.inkMuted),
                         ),
                       ),
                     ),
@@ -362,21 +350,22 @@ class _DayCell extends StatelessWidget {
     final past = day.date.isBefore(today);
     final white = day.isWhiteDay;
     final named = day.named;
+    // Today, then an occasion (green box), then a white day (gold box),
+    // then Monday/Thursday (gold number, no box).
     final background = isToday
         ? c.primary
+        : named != null
+        ? c.primarySoft
         : white
         ? c.goldSoft
         : Colors.transparent;
     final foreground = isToday
         ? c.onPrimary
-        : white
+        : named != null
+        ? c.primary
+        : white || day.isSunnahWeekday
         ? c.goldInk
         : c.ink;
-    final dot = named != null
-        ? (isToday ? c.onPrimary : c.primary)
-        : day.isSunnahWeekday && !white
-        ? c.gold
-        : Colors.transparent;
     final g = day.date;
     return Semantics(
       button: true,
@@ -386,6 +375,7 @@ class _DayCell extends StatelessWidget {
         if (!hijriFirst) '${day.hijri.day} ${day.hijri.monthName}',
         if (isToday) 'النهارده',
         if (white) 'من الأيام البيض',
+        if (day.isSunnahWeekday && !white) 'صيام الإتنين والخميس',
         ?named?.name,
       ].join('، '),
       excludeSemantics: true,
@@ -417,8 +407,6 @@ class _DayCell extends StatelessWidget {
                       height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  _Dot(color: dot),
                 ],
               ),
             ),
@@ -429,19 +417,6 @@ class _DayCell extends StatelessWidget {
   }
 }
 
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 4,
-    height: 4,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
-}
-
 class _Legend extends StatelessWidget {
   const _Legend();
 
@@ -449,6 +424,15 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.wird;
     final style = AppText.caption.copyWith(color: c.inkMuted);
+    Widget box(Color fill, Color border) => Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        color: fill,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
     Widget item(Widget mark, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -462,20 +446,19 @@ class _Legend extends StatelessWidget {
       spacing: AppSpace.s4,
       runSpacing: AppSpace.s1,
       children: [
+        item(box(c.goldSoft, c.gold), 'الأيام البيض'),
         item(
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              color: c.goldSoft,
-              border: Border.all(color: c.gold),
-              borderRadius: BorderRadius.circular(4),
+          Text(
+            '2',
+            style: AppText.caption.copyWith(
+              color: c.goldInk,
+              fontWeight: FontWeight.w600,
+              height: 1,
             ),
           ),
-          'الأيام البيض',
+          'إتنين وخميس',
         ),
-        item(_Dot(color: c.gold), 'صيام مستحب'),
-        item(_Dot(color: c.primary), 'مناسبة'),
+        item(box(c.primarySoft, c.primary), 'مناسبة'),
       ],
     );
   }
