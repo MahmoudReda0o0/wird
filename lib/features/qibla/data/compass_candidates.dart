@@ -1,7 +1,4 @@
-import 'dart:math' as math;
-
 import 'package:flutter_compass/flutter_compass.dart';
-import 'package:flutter_rotation_sensor/flutter_rotation_sensor.dart';
 import 'package:precise_compass/precise_compass.dart' as pc;
 import 'package:true_compass/true_compass.dart';
 
@@ -67,18 +64,6 @@ class CompassCandidate {
                   r.headingTrue ??
                   _norm((r.headingMagnetic ?? r.heading) + d),
             );
-      },
-    ),
-    CompassCandidate(
-      id: 'flutter_rotation_sensor',
-      name: 'flutter_rotation_sensor',
-      note: 'اتجاه الموبايل الكامل من الـ rotation vector، والبوصلة محسوبة منه.',
-      headings: (lat, lon) {
-        final d = declination(lat, lon);
-        RotationSensor.samplingPeriod = const Duration(milliseconds: 66);
-        return RotationSensor.orientationStream.map(
-          (e) => _norm(e.eulerAngles.azimuth * 180 / math.pi + d),
-        );
       },
     ),
   ];

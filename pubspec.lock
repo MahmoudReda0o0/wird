@@ -275,14 +275,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.4.8"
-  flutter_rotation_sensor:
-    dependency: "direct main"
-    description:
-      name: flutter_rotation_sensor
-      sha256: "87e69301e459432e9100d112f16b443b51c1d5c801a9e461f1551a1a088880e4"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.3.1"
   flutter_test:
     dependency: "direct dev"
     description: flutter
