@@ -5,9 +5,12 @@ import 'package:my_guide/core/widgets/custom_appbar.dart';
 import 'package:my_guide/core/widgets/menu_tile.dart';
 import 'package:my_guide/core/widgets/custom_screen.dart';
 import 'package:my_guide/features/azkar/data/models/azkar_model.dart';
+import 'package:my_guide/features/azkar/data/sources/after_prayer_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/awake_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/evening_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/morning_azkar.dart';
+import 'package:my_guide/features/azkar/data/sources/prophets_duas.dart';
+import 'package:my_guide/features/azkar/data/sources/quranic_duas.dart';
 import 'package:my_guide/features/azkar/data/sources/sleep_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/tasabih_azkar.dart';
 import 'package:my_guide/features/azkar/view/azkar_page_screen.dart';
@@ -46,6 +49,13 @@ class AllAzkarScreen extends StatelessWidget {
         EveningAzkar.eveningAzkar,
       ),
       (
+        'after_prayer',
+        Icons.mosque_outlined,
+        'أذكار بعد الصلاة',
+        'بعد السلام من الصلاة المفروضة',
+        AfterPrayerAzkar.afterPrayerAzkar,
+      ),
+      (
         'tasabih',
         Icons.radio_button_checked_rounded,
         'تسابيح',
@@ -65,6 +75,20 @@ class AllAzkarScreen extends StatelessWidget {
         'أذكار الاستيقاظ',
         'عند الاستيقاظ من النوم',
         WakeUpAzkar.wakeUpAzkar,
+      ),
+      (
+        'quranic_duas',
+        Icons.menu_book_rounded,
+        'أدعية من القرآن',
+        'أدعية جامعة من آيات القرآن',
+        QuranicDuas.quranicDuas,
+      ),
+      (
+        'prophets_duas',
+        Icons.auto_stories_outlined,
+        'أدعية الأنبياء',
+        'كما جاءت في القرآن',
+        ProphetsDuas.prophetsDuas,
       ),
     ];
 

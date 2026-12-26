@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_guide/features/azkar/data/sources/after_prayer_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/awake_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/evening_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/morning_azkar.dart';
+import 'package:my_guide/features/azkar/data/sources/prophets_duas.dart';
+import 'package:my_guide/features/azkar/data/sources/quranic_duas.dart';
 import 'package:my_guide/features/azkar/data/sources/sleep_azkar.dart';
 import 'package:my_guide/features/azkar/data/sources/tasabih_azkar.dart';
 import 'package:my_guide/features/azkar/data/azkar_progress.dart';
@@ -27,6 +30,9 @@ void main() {
       'tasabih': TasabihAzkar.tasabihAzkar,
       'sleep': SleepAzkar.sleepAzkar,
       'wake_up': WakeUpAzkar.wakeUpAzkar,
+      'after_prayer': AfterPrayerAzkar.afterPrayerAzkar,
+      'quranic_duas': QuranicDuas.quranicDuas,
+      'prophets_duas': ProphetsDuas.prophetsDuas,
     };
 
     test('every section has azkar', () {
